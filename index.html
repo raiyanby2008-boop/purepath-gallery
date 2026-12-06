@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="PurePath Gallery - Fast, clean image hosting for PurePath Android App development and AI sharing." />
+  <title>PurePath Gallery</title>
+
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230F294A'/%3E%3Cpath d='M20 44V20h14c6.6 0 11 3.8 11 9.5S40.6 39 34 39h-7v5h-7zm7-11h6.5c2.8 0 4.5-1.4 4.5-3.5S36.3 26 33.5 26H27v7z' fill='%2338BDF8'/%3E%3Ccircle cx='46' cy='44' r='5' fill='%23FFFFFF'/%3E%3C/svg%3E" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+
+  <header class="navbar">
+    <div class="container nav-content">
+      <a href="#" class="brand" aria-label="PurePath Gallery Home">
+        <div class="logo-box">
+          <svg width="26" height="26" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M18 46V18H34C41.2 18 46 22.2 46 28.5C46 34.8 41.2 39 34 39H26V46H18ZM26 32.5H33.5C36.6 32.5 38.5 30.9 38.5 28.5C38.5 26.1 36.6 24.5 33.5 24.5H26V32.5Z" fill="#38BDF8"/>
+            <circle cx="46" cy="45" r="5" fill="#FFFFFF"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-title">PurePath</span>
+          <span class="brand-sub">GALLERY</span>
+        </div>
+      </a>
+
+      <div class="nav-actions">
+        <button id="themeToggleBtn" class="icon-btn" title="Toggle Dark/Light Mode" aria-label="Toggle Theme">
+          <svg class="sun-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+          </svg>
+          <svg class="moon-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+
+        <button id="openLoginBtn" class="btn btn-primary btn-sm">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path>
+            <polyline points="10 17 15 12 10 7"></polyline>
+            <line x1="15" y1="12" x2="3" y2="12"></line>
+          </svg>
+          <span>Admin Login</span>
+        </button>
+
+        <div id="adminControls" class="admin-badge-group hidden">
+          <span class="admin-pill" title="Logged in as Admin">Admin</span>
+          <button id="logoutBtn" class="btn btn-outline btn-sm">Logout</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-wrapper">
+
+    <div id="configAlert" class="alert-banner hidden">
+      <strong>Setup Required:</strong> Please add your Supabase URL and Anon/Publishable Key inside <code>config.js</code> to activate the gallery.
+    </div>
+
+    <section id="uploadSection" class="card upload-card hidden">
+      <div class="card-header">
+        <div>
+          <h2>Upload Screenshots &amp; Images</h2>
+          <p class="subtitle">JPG, JPEG, PNG, WebP &bull; Max 10MB per file &bull; Multiple selection supported</p>
+        </div>
+      </div>
+
+      <div id="dropZone" class="drop-zone" tabindex="0" role="button" aria-label="Select images to upload">
+        <input type="file" id="fileInput" accept="image/jpeg,image/jpg,image/png,image/webp" multiple hidden />
+        <div class="drop-icon">
+          <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="17 8 12 3 7 8"></polyline>
+            <line x1="12" y1="3" x2="12" y2="15"></line>
+          </svg>
+        </div>
+        <p class="drop-title">Tap to select photos from phone or drag &amp; drop</p>
+        <p class="drop-hint">Direct public links will be generated automatically for ChatGPT</p>
+      </div>
+
+      <div id="selectedQueue" class="selected-queue hidden">
+        <div class="queue-header">
+          <span id="queueCount">0 files selected</span>
+          <button id="clearQueueBtn" type="button" class="text-btn danger-text">Clear all</button>
+        </div>
+        <ul id="queueList" class="queue-list"></ul>
+        <button id="startUploadBtn" type="button" class="btn btn-primary btn-full">
+          Upload Now
+        </button>
+      </div>
+
+      <div id="uploadProgressBox" class="progress-box hidden">
+        <div class="progress-info">
+          <span id="uploadStatusText">Uploading...</span>
+          <span id="uploadPercentText">0%</span>
+        </div>
+        <div class="progress-track">
+          <div id="uploadProgressBar" class="progress-fill"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="toolbar">
+      <div class="search-box">
+        <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+        <input type="search" id="searchInput" placeholder="Search by file name..." aria-label="Search images by file name" />
+      </div>
+
+      <div class="filter-group">
+        <input type="date" id="dateFilterInput" class="date-input" aria-label="Filter by upload date" title="Filter by Upload Date" />
+        <button id="clearFiltersBtn" type="button" class="btn btn-ghost btn-sm hidden" title="Reset Search &amp; Date">Reset</button>
+        <button id="refreshBtn" type="button" class="btn btn-secondary btn-sm" title="Refresh Gallery">
+          <svg id="refreshIcon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="23 4 23 10 17 10"></polyline>
+            <polyline points="1 20 1 14 7 14"></polyline>
+            <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+          </svg>
+          <span>Refresh</span>
+        </button>
+      </div>
+    </section>
+
+    <div class="gallery-meta">
+      <span id="imageCountLabel">Loading images...</span>
+    </div>
+
+    <section id="galleryGrid" class="gallery-grid" aria-live="polite"></section>
+
+    <div id="emptyState" class="empty-state hidden">
+      <div class="empty-icon">
+        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+          <circle cx="8.5" cy="8.5" r="1.5"></circle>
+          <polyline points="21 15 16 10 5 21"></polyline>
+        </svg>
+      </div>
+      <h3>No images found</h3>
+      <p id="emptyStateMsg">Upload screenshots as Admin or adjust your search filters.</p>
+    </div>
+
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <p><strong>PurePath Gallery</strong> &bull; Built for PurePath Android App Development</p>
+    </div>
+  </footer>
+
+  <div id="loginModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="loginModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="loginModalTitle">Admin Login</h3>
+        <button id="closeLoginModal" type="button" class="icon-btn" aria-label="Close modal">&times;</button>
+      </div>
+      <form id="loginForm" class="modal-form">
+        <div class="form-group">
+          <label for="adminEmail">Email Address</label>
+          <input type="email" id="adminEmail" required placeholder="admin@example.com" autocomplete="email" />
+        </div>
+        <div class="form-group">
+          <label for="adminPassword">Password</label>
+          <input type="password" id="adminPassword" required placeholder="••••••••" autocomplete="current-password" />
+        </div>
+        <p id="loginErrorMsg" class="error-text hidden"></p>
+        <button type="submit" id="loginSubmitBtn" class="btn btn-primary btn-full">Sign In</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="lightboxModal" class="lightbox-backdrop hidden" role="dialog" aria-modal="true" aria-label="Full Image Preview">
+    <div class="lightbox-top">
+      <div class="lightbox-info">
+        <span id="lightboxTitle" class="lightbox-filename">image.png</span>
+        <span id="lightboxDate" class="lightbox-date">Date</span>
+      </div>
+      <button id="closeLightboxBtn" type="button" class="lightbox-close" aria-label="Close full image">&times;</button>
+    </div>
+    <div class="lightbox-body" id="lightboxBody">
+      <img id="lightboxImg" src="" alt="Full preview" />
+    </div>
+    <div class="lightbox-actions">
+      <button id="lbCopyLinkBtn" type="button" class="btn btn-primary btn-sm">Copy Image Link</button>
+      <button id="lbCopyMdBtn" type="button" class="btn btn-secondary btn-sm">Copy Markdown Link</button>
+      <a id="lbOpenOriginalBtn" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-outline-light btn-sm">Open Image</a>
+    </div>
+  </div>
+
+  <div id="deleteModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="deleteModalTitle">
+    <div class="modal-card modal-sm">
+      <div class="modal-header">
+        <h3 id="deleteModalTitle">Delete Image?</h3>
+        <button id="closeDeleteModal" type="button" class="icon-btn" aria-label="Close modal">&times;</button>
+      </div>
+      <div class="modal-body-text">
+        <p>Are you sure you want to permanently delete <strong id="deleteTargetName">this image</strong>?</p>
+        <p class="warning-sub">Any ChatGPT links pointing to this file will stop working.</p>
+      </div>
+      <div class="modal-footer-actions">
+        <button id="cancelDeleteBtn" type="button" class="btn btn-secondary">Cancel</button>
+        <button id="confirmDeleteBtn" type="button" class="btn btn-danger">Yes, Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toastContainer" class="toast-container" aria-live="assertive"></div>
+
+  <script src="config.js"></script>
+  <script src="script.js"></script>
+</body>
+    </html>
